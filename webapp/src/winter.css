@@ -367,3 +367,27 @@ dialog.winter-preview[data-scene=boss]{background-image:linear-gradient(#050f2dd
 .arena-round .participant{border-top:1px solid #9ed8ff33;margin-top:12px;padding-top:12px;color:white}
 .participant b{flex:none}
 @media(prefers-reduced-motion:reduce){.orbit,.boss-life div{transition:none}.hero-art.rocket,.boss-stage .hit{animation:none}.boss-stage b{display:none}}
+/* Polar flight */
+.app.winter[data-screen=crash]:before{background:linear-gradient(#0b1936,#08152e 64%,#071328)}
+.flight-page .sec-hand{display:none}
+.winter .flight-page .game-head{margin:0 0 8px}
+.winter .flight-page .crash-history{margin:0;padding:4px 0;mask-image:linear-gradient(90deg,black 93%,transparent)}
+.winter .flight-page .crash-history span{padding:6px 9px;background:#14294a;border:0;box-shadow:none;font-size:12px}
+.winter .flight-page .crash-board{margin:0 -12px;height:clamp(235px,min(39dvh,83cqw),430px);border-radius:0;background:radial-gradient(ellipse at 68% 105%,#49c9da,transparent 58%),radial-gradient(ellipse at 9% 86%,#6863c4,transparent 56%),linear-gradient(#0a1834,#123368)}
+.polar-sky{position:absolute;inset:0;background:url(/art/polar.svg) center bottom/100% auto no-repeat;mask-image:linear-gradient(transparent,#000 10%)}
+.flight-page .orbit{inset:38% 0 4%}
+.flight-page .rocket{width:min(40%,18dvh);animation:glide 3s ease-in-out infinite}
+.flight-page .betting .orbit{transform:translate(-5%,4%)}
+.flight-page .running .orbit{transform:translate(12%,-5%);transition-duration:2.4s}
+.flight-page .crashed .orbit{transform:translate(32%,-24%) scale(.64);opacity:0;transition:opacity .55s,transform .6s ease-in}
+.winter .flight-page .crash-mult{padding-top:clamp(10px,2dvh,26px);gap:5px}
+.winter .flight-page .crash-mult .big{font-size:clamp(34px,min(12cqw,6.6dvh),64px);letter-spacing:-.05em}
+.flight-page .crashed .big{color:#ff9eae}
+.launch-time{height:4px;width:28%;border-radius:6px;background:#ffffff24;overflow:hidden;margin-top:5px}
+.launch-time i{display:block;height:100%;background:#90e6ff;transform-origin:left}
+.winter .flight-page .crash-controls{position:relative;margin:-12px 0 0;padding:12px;background:#112646;border:1px solid #33537a;box-shadow:0 6px 18px #02133066;border-radius:20px}
+.flight-page .field input{background:#091c37;border-color:#304d70;font-size:16px}
+.winter .flight-page .quick button[aria-pressed=true]{background:#305887;border-color:#83c9ff}
+.flight-page .btn:disabled{opacity:1;background:#213d62!important;color:#c1d9f7!important;box-shadow:none!important}
+.flight-page .fair-note{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.flight-page .orbit,.flight-page .running .orbit,.flight-page .crashed .orbit{transition:none}.flight-page .rocket{animation:none}}

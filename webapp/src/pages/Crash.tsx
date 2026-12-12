@@ -72,12 +72,13 @@ export function Crash() {
   let sub = !st || st.phase==="idle" ? "Готовим следующий раунд" : "";
   if (st?.phase === "betting") {
     big = `${Math.max(0, (st.betting_ends_at - now) / 1000).toFixed(1)}с`;
-    sub = "Приём ставок";
+    sub = "До взлёта";
   } else if (st?.phase === "running") {
+    sub = "В полёте";
     big = `${multAt(now - st.started_at).toFixed(2)}x`;
   } else if (st?.phase === "crashed" && st.crash_point) {
     big = `${(st.crash_point / 100).toFixed(2)}x`;
-    sub = "Краш!";
+    sub = "Полёт завершён";
   }
 
   const bet = async () => {
@@ -105,18 +106,20 @@ export function Crash() {
   const potential = canCashout && st ? Math.floor(myBet!.amount * multAt(now - st.started_at)) : 0;
 
   return (
-    <div className="game-page">
-      <GameHead hand="успей забрать" title="Краш" onBack={() => go("home")} />
+    <div className="game-page flight-page">
+      <GameHead hand="" title="Краш" onBack={() => go("home")} />
       <div className="crash-history">
         {st?.history.slice().reverse().map((p, i) => (
           <span key={i} className={p >= 200 ? "hi" : "lo"}>{(p / 100).toFixed(2)}x</span>
         ))}
       </div>
       <div className={`crash-board ${st?.phase ?? ""}`}>
+        <div className="polar-sky" aria-hidden="true"/>
         <div className="orbit"><i className="hero-art rocket"/></div>
         <div className="crash-mult">
-          <div className="big">{big}</div>
           <div className="muted">{sub}</div>
+          <div className="big">{big}</div>
+          {st?.phase==="betting" && <div className="launch-time"><i style={{transform:"scaleX("+Math.min(1,Math.max(0,(st.betting_ends_at-now)/8000))+")"}}/></div>}
         </div>
       </div>
 
@@ -127,7 +130,7 @@ export function Crash() {
           </div>
           <div className="quick">
             {["10", "50", "100", "500"].map((v) => (
-              <button key={v} onClick={() => setAmount(v)}>{v}</button>
+              <button key={v} aria-pressed={amount===v} onClick={() => setAmount(v)}>{v}</button>
             ))}
             <button onClick={() => setAmount(String(Math.floor((me?.balance ?? 0) / 100)))}>MAX</button>
           </div>
@@ -139,12 +142,12 @@ export function Crash() {
           <button className="btn wide cash" onClick={cashout}>Забрать {fmt(potential)} <i className="coin" /></button>
         ) : (
           <button className="btn wide" disabled={st?.phase !== "betting" || !!myBet} onClick={bet}>
-            {myBet ? (myBet.cashout_at ? `Выигрыш ${fmt(myBet.payout)}` : "Ставка принята") : st?.phase === "betting" ? "Поставить" : "Ждём следующий раунд"}
+            {myBet ? (myBet.cashout_at ? `Выигрыш ${fmt(myBet.payout)}` : st?.phase==="crashed" ? "Раунд завершён" : "Ставка принята") : st?.phase === "betting" ? "Поставить" : "Ждём следующий раунд"}
           </button>
         )}
       </div>
 
-      <SecTitle hand="в этом раунде" title={`Игроки · ${st?.bets.length ?? 0}`} small />
+      <SecTitle hand="" title={`Игроки · ${st?.bets.length ?? 0}`} small />
       <div className="bets">
         {st?.bets.map((b) => (
           <div key={b.user_id} className={`bet-row ${b.cashout_at ? "won" : st.phase === "crashed" ? "lost" : ""}`}>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 400">
+<defs>
+ <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#375e9e"/><stop offset="1" stop-color="#0e2146"/></linearGradient>
+ <linearGradient id="snow" x2=".2" y2="1"><stop stop-color="#c4ebff"/><stop offset="1" stop-color="#5085c5"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#b4edff" stop-opacity=".42"/><stop offset="1" stop-color="#67beff" stop-opacity="0"/></radialGradient>
+ <path id="shine" d="M0 -6Q0 0 5 0Q0 0 0 6Q0 0 -5 0Q0 0 0 -6" fill="#e1faff"/>
+ <path id="pine" d="M0 0l-7 20 4 -2 -9 17 6 -3 -12 21 10 -4 -15 22 20 -4v9h6v-9l20 4 -15 -22 10 4 -12 -21 6 3 -9 -17 4 2Z"/>
+ <g id="forest"><use href="#pine" transform="translate(0 2)"/><use href="#pine" transform="translate(19 23) scale(.8)"/><use href="#pine" transform="translate(37 37) scale(.63)"/><use href="#pine" transform="translate(53 50) scale(.44)"/></g>
+</defs>
+<circle cx="448" cy="103" r="92" fill="url(#halo)"/>
+<path d="M451 77a27 27 0 1 0 23 36 25 25 0 0 1 -23 -36" fill="#e8f6ff"/>
+<g fill="#bdeaff">
+<use href="#shine" x="71" y="108"/><use href="#shine" x="156" y="52"/><use href="#shine" x="394" y="188"/><use href="#shine" x="475" y="70"/><use href="#shine" x="123" y="229"/>
+<path stroke="#b4dcff" stroke-width="2.4" stroke-linecap="round" d="M53 61h0M72 188h0M102 149h0M125 79h0M185 170h0M32 231h0M133 189h0M87 267h0M364 126h0M408 68h0M505 153h0M431 227h0M470 177h0M492 252h0M313 27h0M205 273h0M27 128h0M362 256h0"/>
+</g>
+<path fill="#436da2" d="M0 326L148 285 170 302 203 290 252 320 328 272 368 304 540 260V400H0"/>
+<path fill="url(#ridge)" d="M0 265L32 278 78 226 106 261 126 267 193 329 226 313 283 343 379 272 396 279 460 211 486 250 501 241 540 279V400H0"/>
+<path fill="url(#snow)" d="M0 265L32 278 78 226 106 261 126 267 167 306 122 279 105 278 81 241 86 263 70 254 50 284 33 302ZM379 272L396 279 460 211 486 250 501 241 540 279 501 255 480 270 458 225 447 262 440 251 399 302Z"/>
+<path fill="#132c56" d="M0 289L54 306 78 292 152 336 264 374 370 319 397 327 485 281 540 302V400H0"/>
+<g fill="#0b1d3f"><use href="#forest" transform="translate(5 262) scale(1.52)"/><use href="#forest" transform="translate(82 315)"/><use href="#forest" transform="translate(534 248) scale(-1.65 1.65)"/><use href="#forest" transform="translate(457 305) scale(-1 1)"/>
+<path d="M0 343Q278 410 540 335V400H0"/></g>
+</svg>
