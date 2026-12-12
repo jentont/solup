@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,15 @@ class Settings(BaseSettings):
     # Telegram
     bot_token: str = ""
     admin_ids: list[int] = []
+
+    @field_validator("admin_ids", mode="before")
+    @classmethod
+    def normalize_admin_ids(cls, value):
+        # BotHost may supply a single Telegram ID as a JSON number.
+        if isinstance(value, bool):
+            raise ValueError("Expected Telegram IDs")
+        return [value] if isinstance(value, int) else value
+
     # Аккаунт-релеер (Telegram Premium), подключённый к боту как Business-бот.
     # На него пользователи отправляют подарки, с него бот выводит подарки.
     relayer_user_id: int = 0
