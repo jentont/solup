@@ -26,10 +26,6 @@ export function Crash() {
   const [auto, setAuto] = useState("");
   const [, force] = useState(0);
   const offset = useRef(0); // серверное время - локальное
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const stRef = useRef<State | null>(null);
-  stRef.current = st;
-
   useEffect(() => {
     let ws: WebSocket;
     let stopped = false;
@@ -64,60 +60,16 @@ export function Crash() {
     };
   }, [refresh]);
 
-  // Отрисовка графика
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
-      raf = requestAnimationFrame(draw);
-      force((x) => (x + 1) % 1000);
-      const c = canvas.current;
-      const s = stRef.current;
-      if (!c || !s) return;
-      const dpr = window.devicePixelRatio || 1;
-      const w = c.clientWidth, h = c.clientHeight;
-      if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
-      const ctx = c.getContext("2d")!;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      if (s.phase !== "running" && s.phase !== "crashed") return;
-      const now = Date.now() + offset.current;
-      const end = s.phase === "crashed" && s.crash_point ? Math.log(s.crash_point / 100) / GROWTH * 1000 : now - s.started_at;
-      const tMax = Math.max(end, 8000);
-      const mMax = Math.max(multAt(end), 2);
-      const pts: [number, number][] = [];
-      for (let i = 0; i <= 60; i++) {
-        const t = (end * i) / 60;
-        pts.push([(t / tMax) * (w - 20) + 10, h - 10 - ((multAt(t) - 1) / (mMax - 1)) * (h - 30)]);
-      }
-      const color = s.phase === "crashed" ? "#ffd0d8" : "#ffffff";
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, color + "66");
-      grad.addColorStop(1, color + "00");
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], h - 10);
-      pts.forEach(([x, y]) => ctx.lineTo(x, y));
-      ctx.lineTo(pts[pts.length - 1][0], h - 10);
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      const [lx, ly] = pts[pts.length - 1];
-      ctx.beginPath();
-      ctx.arc(lx, ly, 6, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-    };
-    draw();
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    if (st?.phase !== "running" && st?.phase !== "betting") return;
+    const timer = window.setInterval(()=>force(x=>x+1),50);
+    return ()=>clearInterval(timer);
+  },[st?.phase]);
 
   const now = Date.now() + offset.current;
   const myBet = st?.bets.find((b) => b.user_id === me?.id);
   let big = "";
-  let sub = "";
+  let sub = !st || st.phase==="idle" ? "Готовим следующий раунд" : "";
   if (st?.phase === "betting") {
     big = `${Math.max(0, (st.betting_ends_at - now) / 1000).toFixed(1)}с`;
     sub = "Приём ставок";
@@ -161,7 +113,7 @@ export function Crash() {
         ))}
       </div>
       <div className={`crash-board ${st?.phase ?? ""}`}>
-        <canvas ref={canvas} />
+        <div className="orbit"><i className="hero-art rocket"/></div>
         <div className="crash-mult">
           <div className="big">{big}</div>
           <div className="muted">{sub}</div>
@@ -172,13 +124,13 @@ export function Crash() {
         <div className="field">
           <label className="muted">Ставка</label>
           <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </div>
           <div className="quick">
             {["10", "50", "100", "500"].map((v) => (
               <button key={v} onClick={() => setAmount(v)}>{v}</button>
             ))}
             <button onClick={() => setAmount(String(Math.floor((me?.balance ?? 0) / 100)))}>MAX</button>
           </div>
-        </div>
         <div className="field">
           <label className="muted">Автовывод, x</label>
           <input inputMode="decimal" placeholder="—" value={auto} onChange={(e) => setAuto(e.target.value)} />

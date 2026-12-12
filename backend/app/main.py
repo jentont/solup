@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from . import arena
 from .api import router
 from .bot import create_bot
 from .branding import load_emoji, load_roles, set_profile
@@ -39,7 +40,7 @@ async def lifespan(app: FastAPI):
     async with Session() as s:
         await seed_catalog(s)
     await engine.start()
-    tasks: list[asyncio.Task] = []
+    tasks: list[asyncio.Task] = [await arena.start()]
     if st.run_bot and st.bot_token:
         bot, dp = create_bot()
         runtime.bot = bot
@@ -64,6 +65,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Gift Casino", lifespan=lifespan)
 app.include_router(router)
+app.include_router(arena.router)
 
 if WEBAPP_DIST.exists():
     app.mount("/assets", StaticFiles(directory=WEBAPP_DIST / "assets"), name="assets")

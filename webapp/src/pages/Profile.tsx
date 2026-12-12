@@ -11,6 +11,7 @@ const STATUS: Record<string, string> = {
   pending: "ожидает", processing: "отправляется", done: "отправлен", failed: "ошибка", rejected: "отклонён",
 };
 const KIND: Record<string, string> = {
+  arena_win: "Арена · выигрыш", arena_bet: "Арена · ставка", arena_refund: "Арена · возврат",
   deposit_stars: "Пополнение Stars", deposit_crypto: "Пополнение крипто", deposit_gift: "Пополнение подарком",
   case_open: "Открытие кейса", item_sell: "Продажа", upgrade: "Апгрейд", crash_bet: "Ставка краш",
   crash_win: "Выигрыш краш", crash_refund: "Возврат ставки", upgrade_win: "Апгрейд удался", upgrade_lose: "Апгрейд не удался",
@@ -35,6 +36,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
   const [wds, setWds] = useState<Withdrawal[]>([]);
   const [txs, setTxs] = useState<Tx[]>([]);
   const [sel, setSel] = useState<InvItem | null>(null);
+  const [showBag,setShowBag]=useState(false);
   const [view, setView] = useState<"inv" | "wd" | "tx" | "fair">(initialView);
   const [revealed, setRevealed] = useState<any>(null);
   const [clientSeed, setClientSeed] = useState("");
@@ -89,6 +91,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
 
   return (
     <div>
+      <h1 className="winter-title">Профиль</h1>
       <div className="pcard">
         <span className="rays" />
         <div className="pcard-top">
@@ -108,7 +111,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
         </div>
         <div className="pcard-acts">
           <button className="pact pact--main" onClick={openDeposit}><Icon name="plus" size={18} />Пополнить</button>
-          <button className="pact" onClick={() => setView("inv")}><Icon name="gift" size={18} />Вывести</button>
+          <button className="pact" onClick={() => {setView("inv");setShowBag(true)}}><Icon name="gift" size={18} />Вывести</button>
         </div>
       </div>
 
@@ -137,8 +140,12 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
         ))}
       </div>
 
-      {view === "inv" && (
-        <>
+      {view === "inv" && <button className="bag-open" onClick={()=>setShowBag(true)}>Мои подарки ({owned.length})　›</button>}
+      {showBag && (
+        <div className="sheet-bg" onClick={()=>setShowBag(false)}>
+        <section className="sheet bag" onClick={e=>e.stopPropagation()}>
+          <div className="grabber"/>
+          <div className="row between"><h2>Мои подарки</h2><button className="close" aria-label="Закрыть" onClick={()=>setShowBag(false)}>×</button></div>
           <div className="row between">
             <span className="muted">{owned.length} предметов · {fmt(total)} <i className="coin" /></span>
             {owned.length > 0 && <button className="link" onClick={() => sell(owned.map((i) => i.id))}>Продать всё</button>}
@@ -150,7 +157,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
                 footer={i.status === "withdrawing" ? <div className="badge">вывод…</div> : null} />
             ))}
           </div>
-        </>
+        </section></div>
       )}
 
       {view === "wd" && (
@@ -167,6 +174,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
 
       {view === "tx" && (
         <div className="list">
+          {txs.length===0 && <p className="muted">Операций пока нет</p>}
           {txs.map((t) => (
             <div key={t.id} className="list-row">
               <span>{KIND[t.kind] ?? t.kind}<br />

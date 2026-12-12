@@ -15,19 +15,22 @@ const groupOf = (slug: string) => GROUPS.find((g) => g.slugs.includes(slug))?.id
 
 // Карточка кейса: коллаж из пяти самых дорогих подарков на свечении цвета главного
 // Кейсы со своим объектом из /art (вырезан из макетов) — он вместо главного подарка коллажа
-const CASE_ART: Record<string, string> = { spooky: "case-spooky", piggy: "case-piggy" };
+function Chest({c}:{c:Case}) {
+  const [unavailable, setUnavailable] = useState<string[]>([]);
+  const gifts=c.items.filter(i=>i.image_url && !unavailable.includes(i.image_url)).slice(0,3);
+  const variant = Array.from(c.slug).reduce((n,ch)=>n+ch.charCodeAt(0),0)%3;
+  return <div className="chest">
+    <i className={`hero-art chest-${variant}`}/>
+    {gifts.map(item=><img key={item.id} alt={item.name} src={item.image_url!} onError={()=>setUnavailable(prev=>[...prev,item.image_url!])}/>)}
+  </div>;
+}
 
 export function CaseTile({ c, onClick }: { c: Case; onClick: () => void }) {
   const art = c.items.filter((i) => i.image_url).slice(0, 5);
-  const pic = CASE_ART[c.slug];
+
   return (
     <button className={`case-tile r-${art[0]?.rarity ?? "common"}`} onClick={onClick}>
-      <div className={`case-art ${pic ? "case-art--pic" : ""}`}>
-        <i className="case-spark s1" /><i className="case-spark s2" /><i className="case-spark s3" />
-        {/* у кейса со своим объектом он в центре, а подарки — по углам */}
-        {pic && <img className="case-obj" src={`/art/${pic}.webp`} alt="" />}
-        {(pic ? art.slice(1, 5) : art).map((i, n) => <img key={i.id} className={`case-art-${pic ? n + 1 : n}`} src={i.image_url!} alt="" />)}
-      </div>
+      <Chest c={c}/>
       <div className="case-foot">
         <span className="case-name">{c.name}</span>
         <span className="case-price">{fmt(c.price)} <i className="coin" /></span>
@@ -47,6 +50,7 @@ export function Cases() {
     api<Case[]>("/cases").then(setCases);
   }, []);
 
+  useEffect(() => { if (open) window.scrollTo(0,0); }, [open]);
   if (open) return <CaseView c={open} onBack={() => setOpen(null)} />;
 
   // Поиск и по названию кейса, и по подаркам внутри
@@ -62,7 +66,7 @@ export function Cases() {
 
   return (
     <div>
-      <SecTitle hand="раз в сутки" title="Бесплатный кейс." />
+      <h1 className="winter-title">Кейсы</h1>
       <DailyCase />
 
       <div className="case-tools case-tools--sticky">
@@ -156,7 +160,7 @@ function DailyCase() {
   return (
     <div className="daily-case hue-cases">
       <span className="rays" />
-      <img className="daily-case-img" src="/gifts/lootbag.webp" alt="" />
+      <i className="hero-art chest-0" />
       <div className="daily-case-body">
         <b>Ежедневный кейс</b>
         <span>до {prizes.length ? fmt(prizes[prizes.length - 1].amount) : "500"} монет, бесплатно</span>
@@ -273,10 +277,7 @@ function CaseView({ c, onBack }: { c: Case; onBack: () => void }) {
     <div>
       <GameHead hand="кейс" title={c.name} onBack={onBack} />
       <div className={`case-head r-${c.items[0]?.rarity ?? "common"}`}>
-        <div className="case-art big">
-          <i className="case-spark s1" /><i className="case-spark s2" /><i className="case-spark s3" />
-          {c.items.filter((i) => i.image_url).slice(0, 5).map((i, n) => <img key={i.id} className={`case-art-${n}`} src={i.image_url!} alt="" />)}
-        </div>
+        <Chest c={c}/>
         <div className="case-head-sub">до {fmt(c.items[0]?.value ?? 0)} <i className="coin" /> · {c.items.length} подарков</div>
       </div>
 

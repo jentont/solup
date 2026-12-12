@@ -65,7 +65,9 @@ export function Deposit({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const [amount,setAmount] = useState(STAR_PACKS[0]);
   const starRate = info?.stars.coins_per_star ?? 1;
+  const baseCoins = Math.round(amount*starRate*100);
   const starBonus = info?.stars.bonus_percent ?? 0;
   const cryptoRate = info?.crypto.coins_per_unit[asset] ?? 0;
   const cryptoBonus = info?.crypto.bonus_percent ?? 0;
@@ -75,7 +77,7 @@ export function Deposit({ onClose }: { onClose: () => void }) {
       <div className="sheet deposit" onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
         <div className="row between">
-          <h2 className="sheet-title">Пополнение.</h2>
+          <h2 className="sheet-title">Пополнение</h2>
           <button className="close" onClick={onClose}>✕</button>
         </div>
         <div className="pill-tabs">
@@ -91,18 +93,11 @@ export function Deposit({ onClose }: { onClose: () => void }) {
         {tab === "stars" && (
           <div className="packs">
             {!info?.stars.enabled && <div className="note">Оплата звёздами появится после запуска бота</div>}
-            {STAR_PACKS.map((s) => {
-              const coins = Math.round(s * starRate * 100);
-              return (
-                <button key={s} className="pack" disabled={!info?.stars.enabled || busy} onClick={() => payStars(s)}>
-                  <span className="pack-get">
-                    <i className="coin" /> {fmt(coins)}
-                    {starBonus > 0 && <span className="pack-bonus">+{fmt(Math.floor((coins * starBonus) / 100))}</span>}
-                  </span>
-                  <span className="pack-price">{s} <Star /></span>
-                </button>
-              );
-            })}
+            <div className="star-options">
+              {STAR_PACKS.map(n=><button key={n} aria-pressed={amount===n} onClick={()=>setAmount(n)}>{n}</button>)}
+            </div>
+            <div className="pack"><b><Star/> {amount}</b><span>На баланс {fmt(baseCoins + Math.floor(baseCoins*starBonus/100))} <i className="coin"/></span></div>
+            <button className="btn wide" disabled={!info?.stars.enabled || busy} onClick={()=>payStars(amount)}>Пополнить за {amount} <Star/></button>
           </div>
         )}
 

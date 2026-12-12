@@ -11,14 +11,14 @@ const NAMES = Object.keys(SYMBOLS);
 const H = 84; // высота символа на барабане
 const REEL = 24; // символов на ленте барабана
 
-const img = (s: string) => `/gifts/${SYMBOLS[s]}.webp`;
+const img = (s: string) => s==="seven" ? "/art/seven.svg" : `/gifts/${SYMBOLS[s]}.webp`;
 
 export function Slots() {
   const { me, go } = useApp();
   const tables = useTables();
   const { play, finish, busy } = usePlay<{ reels: string[] }>("slots");
   const [bet, setBet] = useState("10");
-  const [reels, setReels] = useState<string[][]>(() => [0, 1, 2].map((k) => Array.from({ length: REEL }, (_, i) => NAMES[(i + k * 2) % 6])));
+  const [reels, setReels] = useState<string[][]>(() => [0, 1, 2].map((k) => Array.from({ length: REEL }, (_, i) => i===REEL-1 ? "seven" : NAMES[(i + k * 2) % 6])));
   const [spin, setSpin] = useState(0);
   const [won, setWon] = useState<boolean | null>(null);
 
@@ -37,9 +37,9 @@ export function Slots() {
   const three = tables?.slots?.three ?? {};
   return (
     <div className="game-page">
-      <GameHead hand="три в ряд" title="Слоты" onBack={() => go("home")} />
+      <GameHead hand="три в ряд" title="777" onBack={() => go("home")} />
       <div className={`stage hue-slots ${won === null ? "" : won ? "win" : "lose"}`}>
-        <div className="slots">
+        <div className="machine"><i className="lever"/><div className="slots">
           {reels.map((strip, k) => (
             <div key={k} className="reel">
               <div key={spin} className={`reel-strip ${spin ? "spin" : ""}`}
@@ -50,7 +50,7 @@ export function Slots() {
           ))}
           <i className="slots-line" />
         </div>
-        <div className="slot-pays">
+        </div><div className="slot-pays">
           {NAMES.map((s) => (
             <span key={s}><img src={img(s)} alt="" />×3 = <b>×{three[s] ?? "…"}</b></span>
           ))}
