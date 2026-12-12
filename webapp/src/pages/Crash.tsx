@@ -10,13 +10,11 @@ type Bet = { user_id: number; name: string; amount: number; auto_cashout: number
 type State = {
   phase: "idle" | "betting" | "running" | "crashed";
   round_id: number;
-  seed_hash: string;
   betting_ends_at: number;
   started_at: number;
   crash_point: number | null;
   history: number[];
   bets: Bet[];
-  seed?: string;
 };
 
 export function Crash() {
@@ -41,7 +39,7 @@ export function Crash() {
             case "start":
               return { ...s, phase: "running", started_at: e.started_at };
             case "crash":
-              return { ...s, phase: "crashed", crash_point: e.crash_point, seed: e.seed, history: [...s.history, e.crash_point].slice(-20) };
+              return { ...s, phase: "crashed", crash_point: e.crash_point, history: [...s.history, e.crash_point].slice(-20) };
             case "bet":
               return { ...s, bets: [...s.bets.filter((b) => b.user_id !== e.user_id), e] };
             case "cashout":
@@ -159,7 +157,7 @@ export function Crash() {
       </div>
       {st && (
         <div className="fair-note muted">
-          Раунд #{st.round_id} · hash {st.seed_hash.slice(0, 16)}…{st.seed ? ` · seed ${st.seed.slice(0, 16)}…` : ""}
+          Раунд #{st.round_id}
         </div>
       )}
     </div>

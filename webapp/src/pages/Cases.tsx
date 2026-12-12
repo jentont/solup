@@ -270,9 +270,6 @@ function CaseView({ c, onBack }: { c: Case; onBack: () => void }) {
   };
 
   const enough = (me?.balance ?? 0) >= c.price * count;
-  const showFair = () =>
-    toast(`Честная игра: хэш сида ${me?.fair.server_seed_hash.slice(0, 12)}…, ход №${me?.fair.nonce}. Проверка — в Профиле.`);
-
   return (
     <div>
       <GameHead hand="кейс" title={c.name} onBack={onBack} />
@@ -325,9 +322,6 @@ function CaseView({ c, onBack }: { c: Case; onBack: () => void }) {
             </button>
             <button className={`tool ${fast ? "on" : ""}`} onClick={toggleFast} aria-label="Быстрое открытие" title="Быстрое открытие">
               <Icon name="bolt" size={20} />
-            </button>
-            <button className="tool" onClick={showFair} aria-label="Честная игра" title="Честная игра">
-              <Icon name="shield" size={20} />
             </button>
           </div>
         </>

@@ -91,7 +91,6 @@ type Tab = (typeof TABS)[number]["id"] | (typeof GAME_TABS)[number];
 export function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>("home");
-  const [profileView, setProfileView] = useState<"inv" | "fair">("inv");
   const [splash, setSplash] = useState(true);
   const [demo, setDemo] = useState(isDemo());
   // заставка с логотипом держится не меньше 0,9 с, даже если данные пришли сразу
@@ -191,9 +190,8 @@ export function App() {
   }
 
   const go = (t: string) => {
-    setProfileView(t === "fair" ? "fair" : "inv");
     if (t === "bonus") setTab("cases");
-    else if (t === "ref" || t === "fair") setTab("profile");
+    else if (t === "ref") setTab("profile");
     else setTab(t as Tab);
     window.scrollTo(0, 0);
   };
@@ -268,7 +266,7 @@ export function App() {
           {tab === "slots" && <Slots />}
           {tab === "keno" && <Keno />}
           {tab === "rps" && <Rps />}
-          {tab === "profile" && <Profile key={profileView} initialView={profileView} />}
+          {tab === "profile" && <Profile />}
         </main>
         <BottomNav active={navTab} go={go} />
         {deposit && <Deposit onClose={() => setDeposit(false)} />}

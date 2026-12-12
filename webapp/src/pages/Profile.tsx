@@ -30,16 +30,14 @@ const KIND: Record<string, string> = {
   rps_bet: "Ставка камень-ножницы", rps_win: "Выигрыш камень-ножницы",
 };
 
-export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" }) {
-  const { me, refresh, setBalance, toast, openDeposit, demo, dark, toggleTheme } = useApp();
+export function Profile() {
+  const { me, setBalance, toast, openDeposit, demo, dark, toggleTheme } = useApp();
   const [inv, setInv] = useState<InvItem[]>([]);
   const [wds, setWds] = useState<Withdrawal[]>([]);
   const [txs, setTxs] = useState<Tx[]>([]);
   const [sel, setSel] = useState<InvItem | null>(null);
   const [showBag,setShowBag]=useState(false);
-  const [view, setView] = useState<"inv" | "wd" | "tx" | "fair">(initialView);
-  const [revealed, setRevealed] = useState<any>(null);
-  const [clientSeed, setClientSeed] = useState("");
+  const [view, setView] = useState<"inv" | "wd" | "tx">("inv");
 
   const load = () => {
     api<InvItem[]>("/inventory").then(setInv);
@@ -69,12 +67,6 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
     } catch (e: any) {
       toast(e.message, "err");
     }
-  };
-
-  const rotate = async () => {
-    const r = await api("/fair/rotate", { client_seed: clientSeed || null });
-    setRevealed(r);
-    refresh();
   };
 
   const share = () => {
@@ -135,7 +127,7 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
       </div>
 
       <div className="pill-tabs seg-profile">
-        {([["inv", "Инвентарь"], ["wd", "Выводы"], ["tx", "История"], ["fair", "Честность"]] as const).map(([k, l]) => (
+        {([["inv", "Инвентарь"], ["wd", "Выводы"], ["tx", "История"]] as const).map(([k, l]) => (
           <button key={k} className={view === k ? "active" : ""} onClick={() => setView(k)}>{l}</button>
         ))}
       </div>
@@ -183,23 +175,6 @@ export function Profile({ initialView = "inv" }: { initialView?: "inv" | "fair" 
               {t.amount === 0 ? <span className={t.kind === "upgrade_win" ? "pos" : "neg"}>{t.kind === "upgrade_win" ? "удался" : "мимо"}</span> : <span className={t.amount > 0 ? "pos" : "neg"}>{t.amount > 0 ? "+" : ""}{fmt(t.amount)}</span>}
             </div>
           ))}
-        </div>
-      )}
-
-      {view === "fair" && me && (
-        <div className="fair">
-          <p className="muted">
-            Результат каждой игры = HMAC-SHA256(server_seed, "client_seed:nonce"). Хэш server seed известен заранее,
-            сам seed раскрывается при смене — так можно проверить, что результаты не подменялись.
-          </p>
-          <div className="kv"><span>Server seed hash</span><code>{me.fair.server_seed_hash}</code></div>
-          <div className="kv"><span>Client seed</span><code>{me.fair.client_seed}</code></div>
-          <div className="kv"><span>Nonce</span><code>{me.fair.nonce}</code></div>
-          <input placeholder="Новый client seed (необязательно)" value={clientSeed} onChange={(e) => setClientSeed(e.target.value)} />
-          <button className="btn wide" onClick={rotate}>Сменить seed и раскрыть текущий</button>
-          {revealed && (
-            <div className="kv"><span>Раскрытый server seed</span><code>{revealed.server_seed}</code></div>
-          )}
         </div>
       )}
 

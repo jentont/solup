@@ -9,7 +9,7 @@ function openTg(username: string) {
   else window.open(url, "_blank");
 }
 
-export function Footer({ go }: { go: (tab: string) => void }) {
+export function Footer() {
   const [cfg, setCfg] = useState<Config | null>(null);
   useEffect(() => {
     api<Config>("/config").then(setCfg).catch(() => {});
@@ -23,7 +23,6 @@ export function Footer({ go }: { go: (tab: string) => void }) {
         <span className="age">18+</span>
       </div>
       <div className="footer-links">
-        <button onClick={() => go("fair")}>Честная игра</button>
         {cfg?.news && <button onClick={() => openTg(cfg.news!)}>Новости</button>}
         {cfg?.support && <button onClick={() => openTg(cfg.support!)}>Поддержка</button>}
       </div>

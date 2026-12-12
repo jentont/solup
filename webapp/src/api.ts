@@ -66,7 +66,6 @@ export type Me = {
   ref_earned: number;
   referral_percent: number;
   bonus_available_at: string | null;
-  fair: { server_seed_hash: string; client_seed: string; nonce: number };
 };
 
 // Суммы приходят в сотых монеты

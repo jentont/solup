@@ -83,7 +83,7 @@ export function Home({ go, tasksOnly }: { tasksOnly?: boolean; go: (tab: string)
           </button>)}
         </div>
       </>}
-      <Footer go={go} />
+      <Footer />
     </div>
   );
 }
